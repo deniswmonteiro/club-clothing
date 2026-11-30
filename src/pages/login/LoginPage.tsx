@@ -11,6 +11,12 @@ import {
 import { FiLogIn } from "react-icons/fi";
 import Input from "../../componentes/input/Input";
 import { useForm } from "react-hook-form";
+import {
+  AuthErrorCodes,
+  signInWithEmailAndPassword,
+  type AuthError,
+} from "firebase/auth";
+import { auth } from "../../config/firebase.config";
 
 interface IData {
   email: string;
@@ -21,13 +27,37 @@ const LoginPage = () => {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<IData>({
     mode: "onTouched",
   });
 
-  const onSubmit = handleSubmit((data) => {
-    console.log(data);
+  const onSubmit = handleSubmit(async (data) => {
+    try {
+      const userCredentials = await signInWithEmailAndPassword(
+        auth,
+        data.email,
+        data.password
+      );
+
+      console.log(userCredentials);
+    } catch (error) {
+      const err = error as AuthError;
+
+      if (err.code === AuthErrorCodes.INVALID_LOGIN_CREDENTIALS) {
+        setError("email", {
+          type: "mismatch",
+          message: "E-mail ou senha inválidos.",
+        });
+
+        setError("password", {
+          type: "mismatch",
+          message: "E-mail ou senha inválidos.",
+        });
+        return;
+      }
+    }
   });
 
   return (
