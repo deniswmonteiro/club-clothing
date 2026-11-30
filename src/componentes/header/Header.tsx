@@ -8,6 +8,8 @@ import {
   StyledHeaderMenuItemBadge,
 } from "./Header.styles";
 import { Link } from "react-router-dom";
+import { signOut } from "firebase/auth";
+import { auth } from "../../config/firebase.config";
 
 const Header = () => {
   return (
@@ -30,6 +32,11 @@ const Header = () => {
             <Link to="#" data-cart>
               <BsCart3 size={16} />
               <StyledHeaderMenuItemBadge>5</StyledHeaderMenuItemBadge>
+            </Link>
+          </StyledHeaderItem>
+          <StyledHeaderItem>
+            <Link to="/" onClick={() => signOut(auth)}>
+              Sair
             </Link>
           </StyledHeaderItem>
         </StyledHeaderMenu>
