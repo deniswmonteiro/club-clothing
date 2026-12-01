@@ -14,9 +14,11 @@ import { useForm } from "react-hook-form";
 import {
   AuthErrorCodes,
   signInWithEmailAndPassword,
+  signInWithPopup,
   type AuthError,
 } from "firebase/auth";
-import { auth } from "../../config/firebase.config";
+import { auth, db, googleProvider } from "../../config/firebase.config";
+import { addDoc, collection, getDocs, query, where } from "firebase/firestore";
 
 interface IData {
   email: string;
@@ -32,6 +34,36 @@ const LoginPage = () => {
   } = useForm<IData>({
     mode: "onTouched",
   });
+
+  const handleLoginWithGoogle = async () => {
+    try {
+      const userCredentials = await signInWithPopup(auth, googleProvider);
+
+      const querySnapshot = await getDocs(
+        query(
+          collection(db, "users"),
+          where("id", "==", userCredentials.user.uid)
+        )
+      );
+
+      const user = querySnapshot.docs[0]?.data();
+
+      if (user) return;
+
+      const firstName = userCredentials.user.displayName.split(" ")[0];
+      const lastName = userCredentials.user.displayName.split(" ")[1];
+
+      await addDoc(collection(db, "users"), {
+        id: userCredentials.user.uid,
+        email: userCredentials.user.email,
+        firstName,
+        lastName,
+        provider: "google",
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const onSubmit = handleSubmit(async (data) => {
     try {
@@ -66,7 +98,12 @@ const LoginPage = () => {
       <StyledLoginContainer>
         <StyledLoginContent>
           <StyledLoginHeadline>Entre com o Google</StyledLoginHeadline>
-          <Button startIcon={<BsGoogle size={18} />}>Login com o Google</Button>
+          <Button
+            startIcon={<BsGoogle size={18} />}
+            onClick={handleLoginWithGoogle}
+          >
+            Login com o Google
+          </Button>
           <StyledLoginSubtitle>
             Ou entre com o seu e-mail e senha
           </StyledLoginSubtitle>
