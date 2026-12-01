@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BsGoogle } from "react-icons/bs";
 import Button from "../../componentes/button/Button";
 import Header from "../../componentes/header/Header";
@@ -34,6 +35,12 @@ const LoginPage = () => {
   } = useForm<IData>({
     mode: "onTouched",
   });
+
+  useEffect(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }, []);
 
   const handleLoginWithGoogle = async () => {
     try {
